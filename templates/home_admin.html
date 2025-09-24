@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Home (Admin)</title>
+  <style>
+    :root {
+      --bg:#f4f6f9; --card:#fff; --title:#2d3e50; --muted:#6b7280;
+      --border:#e5e7eb; --blue:#3498db; --blue-hover:#2980b9;
+      --orange:#f39c12; --red:#e74c3c;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Segoe UI,Tahoma,sans-serif;background:var(--bg);margin:0}
+
+    /* header com botão Sair */
+    header{background:#2d3e50;color:#fff;padding:22px}
+    header .bar{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+    header h1{margin:0}
+    header .meta{margin:6px 0 0;color:#dbeafe}
+    a.btn-outline{border:1px solid #fff;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px}
+    a.btn-outline:hover{background:rgba(255,255,255,.15)}
+
+    main{max-width:1100px;margin:24px auto;background:var(--card);padding:22px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    .actions{margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap}
+    a.btn{background:var(--blue);color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}
+    a.btn:hover{background:var(--blue-hover)}
+
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .card{background:#fafafa;border:1px solid var(--border);border-radius:10px;padding:14px}
+    h3{margin:0 0 10px;color:var(--title)}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+    th{color:#374151}
+    .pill{padding:2px 8px;border-radius:999px;color:#fff;font-size:12px}
+    .pill.orange{background:var(--orange)}
+    .pill.red{background:var(--red)}
+    .muted{color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1>Painel do Administrador</h1>
+      <div class="meta">SLA: {{ sla_dias }} dia(s) · Perto de vencer: {{ near_due_dias }} dia(s)</div>
+    </div>
+    <a class="btn-outline" href="{{ url_for('logout') }}">Sair</a>
+  </div>
+</header>
+
+<main>
+  <!-- atalhos -->
+  <div class="actions">
+    <a class="btn" href="{{ url_for('criar_os_form') }}">+ Nova OS</a>
+    <a class="btn" href="{{ url_for('dashboard') }}">Dashboard (Kanban)</a>
+    <a class="btn" href="{{ url_for('listar_usuarios') }}">Usuários</a>
+    <a class="btn" href="{{ url_for('home') }}">Home (geral)</a>
+  </div>
+
+  <!-- vencendo & atrasadas -->
+  <div class="grid">
+    <section class="card">
+      <h3>Vencendo em breve</h3>
+      {% if vencendo %}
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Unidade</th><th>Local</th><th>Técnico</th><th>Vence em</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for os, due in vencendo %}
+              <tr>
+                <td><a href="{{ url_for('visualizar_os', id=os.id) }}">#{{ os.id }}</a></td>
+                <td>{{ os.unidade_origem }}</td>
+                <td>{{ os.local_prestacao }}</td>
+                <td>{{ os.tecnico_responsavel or '—' }}</td>
+                <td><span class="pill orange">{{ due.strftime('%d/%m/%Y') }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">Nenhuma OS vence na janela configurada.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h3>Atrasadas</h3>
+      {% if atrasadas %}
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Unidade</th><th>Local</th><th>Técnico</th><th>Venceu em</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for os, due in atrasadas %}
+              <tr>
+                <td><a href="{{ url_for('visualizar_os', id=os.id) }}">#{{ os.id }}</a></td>
+                <td>{{ os.unidade_origem }}</td>
+                <td>{{ os.local_prestacao }}</td>
+                <td>{{ os.tecnico_responsavel or '—' }}</td>
+                <td><span class="pill red">{{ due.strftime('%d/%m/%Y') }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">Sem atrasos no momento. 🎉</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- resumo por técnico -->
+  <section class="card" style="margin-top:16px">
+    <h3>Resumo por técnico</h3>
+    {% if resumo_tecnico %}
+      <table>
+        <thead>
+          <tr>
+            <th>Técnico</th>
+            <th>Pendentes</th>
+            <th>Solucionadas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tech, dados in resumo_tecnico.items() %}
+            <tr>
+              <td>{{ tech }}</td>
+              <td>{{ dados.pendentes }}</td>
+              <td>{{ dados.solucionadas }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">Ainda não há dados para exibir.</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>

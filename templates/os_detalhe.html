@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"><title>OS #{{ os.id }}</title>
+  <style>body{font-family:Segoe UI,Tahoma,sans-serif;background:#f4f6f9;margin:0}
+  main{max-width:800px;margin:24px auto;background:#fff;padding:20px;border-radius:10px;border:1px solid #e5e7eb}
+  a.btn{display:inline-block;background:#3498db;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;margin-right:8px}</style>
+</head>
+<body>
+<main>
+  <h1>OS #{{ os.id }}</h1>
+  <p><strong>Data de abertura:</strong> {{ os.data_abertura.strftime('%d/%m/%Y') if os.data_abertura else '-' }}</p>
+  <p><strong>Unidade:</strong> {{ os.unidade_origem }}</p>
+  <p><strong>Local:</strong> {{ os.local_prestacao }}</p>
+  <p><strong>Descrição:</strong> {{ os.descricao_servicos }}</p>
+  <p><strong>Entregue por:</strong> {{ os.entregue_por or '—' }}</p>
+  <p><strong>Recebido por:</strong> {{ os.recebido_por or '—' }}</p>
+  <p><strong>Técnico:</strong> {{ os.tecnico_responsavel or '—' }}</p>
+  <p><strong>Retirado por:</strong> {{ os.retirado_por or '—' }}</p>
+  <p><strong>Status:</strong> {{ 'Solucionada' if os.solucionado else 'Pendente' }}</p>
+  <p><strong>Data da solução:</strong> {{ os.data_solucao.strftime('%d/%m/%Y') if os.data_solucao else '—' }}</p>
+  <p><strong>Observações:</strong> {{ os.observacoes or '—' }}</p>
+
+  <a class="btn" href="{{ url_for('editar_os', id=os.id) }}">Editar</a>
+  <a class="btn" href="{{ url_for('dashboard') }}">Voltar ao Kanban</a>
+</main>
+</body>
+</html>

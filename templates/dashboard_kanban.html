@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard (Kanban)</title>
+  <style>
+    :root { --bg:#f4f6f9; --card:#fff; --border:#e5e7eb; --title:#2d3e50; --muted:#6b7280; --blue:#3498db; --green:#27ae60; --orange:#f39c12; --red:#e74c3c; }
+    *{box-sizing:border-box}
+    body{font-family:Segoe UI,Tahoma,sans-serif;background:var(--bg);margin:0}
+    header{background:#2d3e50;color:#fff;padding:20px;text-align:center}
+    main{max-width:1200px;margin:24px auto}
+    .top{display:flex;gap:10px;justify-content:flex-end;margin-bottom:12px}
+    a.btn{background:var(--blue);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none}
+    .board{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .col{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;min-height:200px}
+    .col h2{margin:0 0 10px;color:var(--title);display:flex;align-items:center;gap:8px}
+    .pill{font-size:12px;border-radius:999px;padding:2px 8px;color:#fff}
+    .pill.orange{background:var(--orange)} .pill.green{background:var(--green)}
+    .count{color:var(--muted);font-size:13px}
+    .card{background:#fafafa;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+    .meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .desc{margin:6px 0}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .btn-sm{background:#111827;color:#fff;border:none;border-radius:8px;padding:6px 10px;text-decoration:none;cursor:pointer}
+    .btn-outline{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+    .danger{background:var(--red)}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Dashboard (Kanban)</h1>
+</header>
+
+<main>
+  <div class="top">
+    <a class="btn" href="{{ url_for('criar_os_form') }}">+ Nova OS</a>
+    <a class="btn" href="{{ url_for('home') }}">Home</a>
+  </div>
+
+  <div class="board">
+    <!-- Pendentes -->
+    <section class="col">
+      <h2><span class="pill orange">Pendentes</span> <span class="count">{{ pendentes|length }} item(ns)</span></h2>
+      {% if pendentes %}
+        {% for os in pendentes %}
+          <article class="card">
+            <div class="meta">#{{ os.id }} • {{ os.data_abertura.strftime('%d/%m/%Y') if os.data_abertura else '-' }}</div>
+            <strong>{{ os.unidade_origem }}</strong> — {{ os.local_prestacao }}<br>
+            <div class="desc">{{ os.descricao_servicos[:160] ~ ('...' if os.descricao_servicos|length > 160 else '') }}</div>
+            <div class="meta">Técnico: {{ os.tecnico_responsavel or '—' }}</div>
+            <div class="actions">
+              <a class="btn-sm" href="{{ url_for('visualizar_os', id=os.id) }}">Ver</a>
+              <a class="btn-sm" href="{{ url_for('editar_os', id=os.id) }}">Editar</a>
+              <form method="post" action="{{ url_for('solucionar_os', id=os.id) }}" style="display:inline">
+                <button class="btn-sm btn-outline" type="submit">Marcar solucionada</button>
+              </form>
+              <a class="btn-sm danger" href="{{ url_for('deletar_os', id=os.id) }}" onclick="return confirm('Excluir OS #{{ os.id }}?')">Excluir</a>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="meta">Nenhuma OS pendente.</p>
+      {% endif %}
+    </section>
+
+    <!-- Solucionadas -->
+    <section class="col">
+      <h2><span class="pill green">Solucionadas</span> <span class="count">{{ solucionadas|length }} item(ns)</span></h2>
+      {% if solucionadas %}
+        {% for os in solucionadas %}
+          <article class="card">
+            <div class="meta">#{{ os.id }} • Abertura: {{ os.data_abertura.strftime('%d/%m/%Y') if os.data_abertura else '-' }} {% if os.data_solucao %}• Solução: {{ os.data_solucao.strftime('%d/%m/%Y') }}{% endif %}</div>
+            <strong>{{ os.unidade_origem }}</strong> — {{ os.local_prestacao }}<br>
+            <div class="desc">{{ os.descricao_servicos[:160] ~ ('...' if os.descricao_servicos|length > 160 else '') }}</div>
+            <div class="meta">Técnico: {{ os.tecnico_responsavel or '—' }}</div>
+            <div class="actions">
+              <a class="btn-sm" href="{{ url_for('visualizar_os', id=os.id) }}">Ver</a>
+              <a class="btn-sm" href="{{ url_for('editar_os', id=os.id) }}">Editar</a>
+              <a class="btn-sm danger" href="{{ url_for('deletar_os', id=os.id) }}" onclick="return confirm('Excluir OS #{{ os.id }}?')">Excluir</a>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="meta">Nenhuma OS solucionada ainda.</p>
+      {% endif %}
+    </section>
+  </div>
+</main>
+</body>
+</html>

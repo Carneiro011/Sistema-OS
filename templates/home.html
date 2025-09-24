@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Home</title>
+  <style>
+    body{font-family:Segoe UI,Tahoma,sans-serif;background:#f4f6f9;margin:0}
+    header{background:#2d3e50;color:#fff;padding:22px}
+    /* barra do topo com título e botão Sair */
+    header .bar{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+    a.btn-outline{border:1px solid #fff;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px}
+    a.btn-outline:hover{background:rgba(255,255,255,.15)}
+
+    main{max-width:900px;margin:24px auto;background:#fff;padding:24px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .btn{display:block;text-align:center;background:#3498db;color:#fff;padding:14px;border-radius:8px;text-decoration:none;font-weight:600}
+    .btn:hover{background:#2980b9}
+    .stats{display:flex;gap:16px;margin-top:16px}
+    .stat{flex:1;background:#fafafa;border:1px solid #e5e7eb;border-radius:10px;padding:14px;text-align:center}
+    .num{font-size:28px;font-weight:800;margin-top:6px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Bem-vindo(a), {{ current_user.username }}!</h1>
+    <a class="btn-outline" href="{{ url_for('logout') }}">Sair</a>
+  </div>
+</header>
+
+<main>
+  {% if is_tecnico %}
+    <div class="stats">
+      <div class="stat">
+        <div>Pendentes</div>
+        <div class="num">{{ pend_count }}</div>
+      </div>
+      <div class="stat">
+        <div>Solucionadas</div>
+        <div class="num">{{ sol_count }}</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <h2 style="margin-top:20px">Acessos rápidos</h2>
+  <div class="grid">
+    <a class="btn" href="{{ url_for('criar_os_form') }}">+ Nova OS</a>
+    <a class="btn" href="{{ url_for('dashboard') }}">Dashboard (Kanban)</a>
+    {% if is_tecnico %}
+      <a class="btn" href="{{ url_for('tecnico_minhas_os') }}">Minhas OS</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('listar_usuarios') }}">Usuários (Admin)</a>
+    {% endif %}
+  </div>
+</main>
+</body>
+</html>

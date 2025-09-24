@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Área do Técnico</title>
+  <style>
+    body { font-family: Segoe UI, Tahoma, sans-serif; background:#f4f6f9; margin:0 }
+    header { background:#2d3e50; color:#fff; padding:20px; text-align:center }
+    main { max-width:900px; margin:24px auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.08) }
+    .hello { display:flex; justify-content:space-between; align-items:center }
+    .hello a { background:#3498db; color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none }
+    .cards { display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:20px }
+    .card { background:#fafafa; border:1px solid #e5e7eb; border-radius:10px; padding:16px }
+    .num { font-size:32px; font-weight:700; margin:6px 0 }
+    .pill { display:inline-block; padding:2px 8px; border-radius:12px; font-size:12px; color:#fff }
+    .pill.orange { background:#f39c12 }
+    .pill.green { background:#27ae60 }
+    ul { margin:0; padding-left:18px }
+    li { margin:6px 0 }
+    .row-actions a { margin-right:10px; font-size:14px; text-decoration:none; color:#3498db }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Olá, {{ tech }}!</h1>
+  <p>Bem-vindo à sua área de trabalho.</p>
+</header>
+
+<main>
+  <div class="hello">
+    <h2>Resumo das suas OS</h2>
+    <div>
+      <a href="{{ url_for('tecnico_minhas_os') }}">Ver minhas OS</a>
+      <a href="{{ url_for('dashboard') }}" style="margin-left:8px;">Kanban</a>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="pill orange">Pendentes</span>
+      <div class="num">{{ pendentes_qtd }}</div>
+      <p>Ordens ainda não marcadas como solucionadas.</p>
+    </div>
+    <div class="card">
+      <span class="pill green">Solucionadas</span>
+      <div class="num">{{ solucionadas_qtd }}</div>
+      <p>Ordens já concluídas por você.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Últimas pendentes</h3>
+    {% if ultimas_pendentes %}
+      <ul>
+        {% for os in ultimas_pendentes %}
+          <li>
+            <strong>#{{ os.id }}</strong> — {{ os.unidade_origem }} | {{ os.local_prestacao }} |
+            {{ os.descricao_servicos[:80] ~ ('...' if os.descricao_servicos|length > 80 else '') }}
+            <div class="row-actions">
+              <a href="{{ url_for('visualizar_os', id=os.id) }}">Ver</a>
+              <a href="{{ url_for('editar_os', id=os.id) }}">Editar</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Sem pendências recentes. 🎉</p>
+    {% endif %}
+  </div>
+</main>
+</body>
+</html>

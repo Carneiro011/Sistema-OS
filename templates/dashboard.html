@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #2d3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info a {
+            margin-left: 10px;
+            text-decoration: none;
+            background-color: #3498db;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: background-color 0.3s;
+        }
+
+        .user-info a:hover {
+            background-color: #2980b9;
+        }
+
+        .os-card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+
+        .os-card p {
+            margin: 5px 0;
+        }
+
+        .status {
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .status.solucionado {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .status.pendente {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .delete-btn {
+            color: white;
+            background-color: #e74c3c;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .action-links a {
+            margin-right: 10px;
+            text-decoration: none;
+            background-color: #3498db;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 5px;
+        }
+
+        .action-links a:hover {
+            background-color: #2980b9;
+        }
+
+        .no-os {
+            text-align: center;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Dashboard</h1>
+</header>
+
+<main>
+    <div class="user-info">
+        <h2>Bem-vindo, {{ current_user.username }}!</h2>
+        <div>
+            <a href="{{ url_for('criar_os_form') }}">+ Nova OS</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <h3>Ordens de Serviço:</h3>
+
+    {% if ordens %}
+        {% for os in ordens %}
+            <div class="os-card">
+                <p><strong>ID:</strong> {{ os.id }}</p>
+                <p><strong>Data de abertura:</strong> {{ os.data.strftime('%d/%m/%Y') if os.data else '-' }}</p>
+                <p><strong>Unidade de origem:</strong> {{ os.unidade_origem }}</p>
+                <p><strong>Local de prestação:</strong> {{ os.local_prestacao }}</p>
+                <p><strong>Descrição:</strong> {{ os.descricao_servicos }}</p>
+                <p><strong>Entregue por:</strong> {{ os.entregue_por or '-' }}</p>
+                <p><strong>Recebido por:</strong> {{ os.recebido_por or '-' }}</p>
+                <p><strong>Técnico responsável:</strong> {{ os.tecnico_responsavel or '-' }}</p>
+                <p><strong>Retirado por:</strong> {{ os.retirado_por or '-' }}</p>
+                <p><strong>Status:</strong>
+                    <span class="status {% if os.solucionado %}solucionado{% else %}pendente{% endif %}">
+                        {{ 'Solucionado' if os.solucionado else 'Pendente' }}
+                    </span>
+                </p>
+                <p><strong>Data da solução:</strong> {{ os.data_solucao.strftime('%d/%m/%Y') if os.data_solucao else '-' }}</p>
+                <p><strong>Observações:</strong> {{ os.observacoes or '-' }}</p>
+
+                <div class="action-links">
+                    <a href="{{ url_for('visualizar_os', id=os.id) }}">Ver</a>
+                    <a href="{{ url_for('editar_os', id=os.id) }}">Editar</a>
+                    {% if not os.solucionado %}
+                        <form method="post" action="{{ url_for('solucionar_os', id=os.id) }}" style="display:inline;">
+                            <button type="submit" class="action-links">Marcar Solucionada</button>
+                        </form>
+                    {% endif %}
+                    <a class="delete-btn" href="{{ url_for('deletar_os', id=os.id) }}">Excluir</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-os">Nenhuma OS cadastrada.</p>
+    {% endif %}
+</main>
+
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ 'Editar OS #' ~ os.id if os else 'Cadastrar Nova Ordem de Serviço' }}</title>
+  <style>
+    :root { --bg:#f4f6f9; --card:#fff; --text:#2d3e50; --muted:#6b7280; --primary:#3498db; --primary-hover:#2980b9; --border:#e5e7eb; }
+    * { box-sizing: border-box; }
+    body { font-family: Segoe UI, Tahoma, sans-serif; background: var(--bg); margin:0; }
+    header { background:#2d3e50; color:#fff; text-align:center; padding:22px; }
+    main { max-width:960px; margin:28px auto; background:var(--card); border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.06); padding:24px; }
+    h1 { margin:0 0 10px; color:var(--text); }
+    .subtitle { color:var(--muted); margin:0 0 16px; }
+    form { display:grid; grid-template-columns: 1fr 1fr; gap:14px 16px; }
+    .full { grid-column:1 / -1; }
+    label { font-weight:600; color:#374151; display:block; margin-bottom:6px; }
+    input[type="text"], input[type="date"], textarea, select {
+      width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; background:#fff;
+    }
+    textarea { min-height:92px; resize:vertical; }
+    .row { display:flex; align-items:center; gap:10px; }
+    .actions { display:flex; gap:10px; margin-top:10px; }
+    .btn {
+      background:var(--primary); color:#fff; border:none; padding:12px 16px; border-radius:8px; font-weight:600; text-decoration:none; text-align:center; cursor:pointer;
+    }
+    .btn:hover { background:var(--primary-hover); }
+    .btn.secondary { background:#111827; }
+    .btn.link { background:transparent; color:var(--primary); padding:0; }
+    .switch { display:flex; align-items:center; gap:10px; }
+    .hint { color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>{{ 'Editar OS #' ~ os.id if os else 'Cadastrar Nova Ordem de Serviço' }}</h1>
+</header>
+
+<main>
+  <p class="subtitle">Preencha os campos abaixo. Itens obrigatórios: <strong>Unidade</strong>, <strong>Local</strong> e <strong>Descrição</strong>.</p>
+
+  <form method="post" action="">
+    <!-- Data de abertura -->
+    <div>
+      <label>Data de Abertura</label>
+      <input type="date" name="data_abertura"
+             value="{{ os.data_abertura.strftime('%Y-%m-%d') if os and os.data_abertura else '' }}"
+             placeholder="aaaa-mm-dd" />
+      <div class="hint">Se deixar vazio, será usada a data atual.</div>
+    </div>
+
+    <!-- Unidade -->
+    <div>
+      <label>Unidade de Origem *</label>
+      <input type="text" name="unidade_origem" required
+             value="{{ os.unidade_origem if os else '' }}" />
+    </div>
+
+    <!-- Local -->
+    <div>
+      <label>Local de Prestação do Serviço *</label>
+      <input type="text" name="local_prestacao" required
+             value="{{ os.local_prestacao if os else '' }}" />
+    </div>
+
+    <!-- Técnico (select se vier 'tecnicos'; senão input texto) -->
+    <div>
+      <label>Técnico Responsável</label>
+      {% if tecnicos and tecnicos|length > 0 %}
+        <select name="tecnico_responsavel">
+          <option value="">— Selecione —</option>
+          {% for t in tecnicos %}
+            <option value="{{ t.username }}"
+              {% if os and os.tecnico_responsavel == t.username %}selected{% endif %}>
+              {{ t.username }}
+            </option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <input type="text" name="tecnico_responsavel"
+               value="{{ os.tecnico_responsavel if os else '' }}"
+               placeholder="Digite o nome do técnico" />
+        <div class="hint">Dica: cadastre técnicos em <em>Usuários (admin)</em> para aparecerem aqui.</div>
+      {% endif %}
+    </div>
+
+    <!-- Entregue / Recebido / Retirado -->
+    <div>
+      <label>Entregue por</label>
+      <input type="text" name="entregue_por" value="{{ os.entregue_por if os else '' }}" />
+    </div>
+
+    <div>
+      <label>Recebido por</label>
+      <input type="text" name="recebido_por" value="{{ os.recebido_por if os else '' }}" />
+    </div>
+
+    <div>
+      <label>Retirado por</label>
+      <input type="text" name="retirado_por" value="{{ os.retirado_por if os else '' }}" />
+    </div>
+
+    <!-- Descrição -->
+    <div class="full">
+      <label>Descrição dos Serviços *</label>
+      <textarea name="descricao_servicos" required>{{ os.descricao_servicos if os else '' }}</textarea>
+    </div>
+
+    <!-- Solucionado + data da solução -->
+    <div class="switch">
+      <label style="margin:0;">Solucionado</label>
+      <input type="checkbox" name="solucionado" {% if os and os.solucionado %}checked{% endif %} />
+    </div>
+
+    <div>
+      <label>Data da Solução</label>
+      <input type="date" name="data_solucao"
+             value="{{ os.data_solucao.strftime('%Y-%m-%d') if os and os.data_solucao else '' }}"
+             placeholder="aaaa-mm-dd" />
+    </div>
+
+    <!-- Observações -->
+    <div class="full">
+      <label>Observações</label>
+      <textarea name="observacoes">{{ os.observacoes if os else '' }}</textarea>
+    </div>
+
+    <!-- Ações -->
+    <div class="full actions">
+      <button type="submit" class="btn">{{ 'Salvar Alterações' if modo == 'editar' else 'Cadastrar OS' }}</button>
+      <a class="btn secondary" href="{{ url_for('dashboard') }}">Voltar ao Dashboard</a>
+    </div>
+  </form>
+</main>
+
+<script>
+  // Preencher data_abertura com hoje se estiver vazio (apenas no modo criar)
+  (function() {
+    const el = document.querySelector('input[name="data_abertura"]');
+    if (el && !el.value) {
+      const d = new Date();
+      const m = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      el.value = `${d.getFullYear()}-${m}-${day}`;
+    }
+  })();
+</script>
+</body>
+</html>

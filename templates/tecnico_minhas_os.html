@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Minhas OS</title>
+  <style>
+    body { font-family: Segoe UI, Tahoma, sans-serif; background:#f4f6f9; margin:0 }
+    header { background:#2d3e50; color:#fff; padding:20px; text-align:center }
+    main { max-width:1000px; margin:24px auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.08) }
+    table { width:100%; border-collapse:collapse; margin-top:10px }
+    th, td { padding:10px; border-bottom:1px solid #e5e7eb; text-align:left }
+    .pill { padding:2px 8px; border-radius:12px; font-size:12px; color:#fff }
+    .green { background:#27ae60 } .orange { background:#f39c12 }
+    a.btn { background:#3498db; color:#fff; padding:6px 10px; border-radius:6px; text-decoration:none; margin-right:8px }
+    form.inline { display:inline }
+    button.link { background:#27ae60; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Minhas OS — {{ tech }}</h1>
+</header>
+
+<main>
+  <div style="margin-bottom:12px;">
+    <a class="btn" href="{{ url_for('home_tecnico') }}">← Voltar</a>
+    <a class="btn" href="{{ url_for('criar_os_form') }}">+ Nova OS</a>
+  </div>
+
+  {% if ordens %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Data</th>
+          <th>Unidade</th>
+          <th>Local</th>
+          <th>Descrição</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for os in ordens %}
+          <tr>
+            <td>#{{ os.id }}</td>
+            <td>{{ os.data_abertura.strftime('%d/%m/%Y') if os.data_abertura else '-' }}</td>
+            <td>{{ os.unidade_origem }}</td>
+            <td>{{ os.local_prestacao }}</td>
+            <td title="{{ os.descricao_servicos }}">{{ os.descricao_servicos[:60] ~ ('...' if os.descricao_servicos|length > 60 else '') }}</td>
+            <td>
+              <span class="pill {{ 'green' if os.solucionado else 'orange' }}">
+                {{ 'Solucionada' if os.solucionado else 'Pendente' }}
+              </span>
+            </td>
+            <td>
+              <a class="btn" href="{{ url_for('visualizar_os', id=os.id) }}">Ver</a>
+              <a class="btn" href="{{ url_for('editar_os', id=os.id) }}">Editar</a>
+              {% if not os.solucionado %}
+              <form class="inline" method="post" action="{{ url_for('solucionar_os', id=os.id) }}">
+                <button class="link" type="submit">Marcar Solucionada</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Nenhuma OS atribuída a você.</p>
+  {% endif %}
+</main>
+</body>
+</html>
