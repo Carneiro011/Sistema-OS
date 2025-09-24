@@ -269,6 +269,39 @@ def admin_criar_usuario():
     return render_template("cadastro.html")
 
 
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# NOVO: Excluir usuário (apenas admin)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+@app.route("/admin/usuarios/<int:user_id>/delete", methods=["POST"])
+@admin_required
+def admin_deletar_usuario(user_id):
+    u = Usuario.query.get_or_404(user_id)
+
+    # Não excluir a si mesmo
+    if u.id == current_user.id:
+        flash("Você não pode excluir seu próprio usuário.")
+        return redirect(url_for("listar_usuarios"))
+
+    # Não excluir o último administrador
+    if u.perfil == "admin":
+        total_admins = Usuario.query.filter_by(perfil="admin").count()
+        if total_admins <= 1:
+            flash("Não é possível excluir o último administrador.")
+            return redirect(url_for("listar_usuarios"))
+
+    # Se for técnico, desatribui suas OS (tecnico_responsavel é texto com username)
+    if u.perfil == "tecnico":
+        (db.session.query(OrdemServico)
+         .filter(OrdemServico.tecnico_responsavel == u.username)
+         .update({OrdemServico.tecnico_responsavel: None}, synchronize_session=False))
+
+    db.session.delete(u)
+    db.session.commit()
+    flash("Usuário excluído com sucesso.")
+    return redirect(url_for("listar_usuarios"))
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
+
 # ---------------------------
 # Ordens de Serviço (OS)
 # ---------------------------

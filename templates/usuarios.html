@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>Usuários</title>
   <style>
-    :root { --bg:#f4f6f9; --card:#fff; --title:#2d3e50; --muted:#6b7280; --border:#e5e7eb; --blue:#3498db; --blue-hover:#2980b9; }
+    :root { --bg:#f4f6f9; --card:#fff; --title:#2d3e50; --muted:#6b7280; --border:#e5e7eb; --blue:#3498db; --blue-hover:#2980b9; --danger:#e74c3c; --danger-hover:#c0392b; }
     *{box-sizing:border-box}
     body{font-family:Segoe UI,Tahoma,sans-serif;background:var(--bg);margin:0}
     header{background:#2d3e50;color:#fff;padding:22px}
@@ -21,12 +21,19 @@
     .search input{padding:10px 12px;border:1px solid var(--border);border-radius:8px;width:260px}
 
     table{width:100%;border-collapse:collapse}
-    th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
+    th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
     th{color:#374151}
     .muted{color:var(--muted);font-size:13px}
     .you{background:#ecfeff;border:1px solid #bae6fd;color:#0369a1;padding:2px 8px;border-radius:999px;font-size:12px;margin-left:6px}
     .role{padding:2px 8px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:#fafafa}
     .empty{color:var(--muted);text-align:center;padding:18px}
+
+    /* Botões de ação na tabela */
+    .btn-sm{background:#111827;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer}
+    .btn-sm:hover{opacity:.92}
+    .danger{background:var(--danger)}
+    .danger:hover{background:var(--danger-hover)}
+    .table-actions{display:flex;gap:8px;align-items:center}
   </style>
 </head>
 <body>
@@ -40,7 +47,7 @@
 <main>
   <div class="actions">
     <a class="btn" href="{{ url_for('home') }}">Home</a>
-    <a class="btn" href="{{ url_for('home') }}">Painel</a>
+    <a class="btn" href="{{ url_for('dashboard') }}">Painel (Kanban)</a>
     <a class="btn" href="{{ url_for('admin_criar_usuario') }}">+ Novo usuário</a>
     <div class="search">
       <input type="text" id="q" placeholder="Pesquisar por nome/perfil..." oninput="filtrar()">
@@ -54,6 +61,7 @@
           <th style="width:80px">ID</th>
           <th>Usuário</th>
           <th style="width:160px">Perfil</th>
+          <th style="width:180px">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -67,6 +75,20 @@
               {% endif %}
             </td>
             <td><span class="role">{{ u.perfil }}</span></td>
+            <td>
+              <div class="table-actions">
+                {# botão excluir: não mostrar para si mesmo #}
+                {% if not (current_user.is_authenticated and current_user.id == u.id) %}
+                  <form method="post"
+                        action="{{ url_for('admin_deletar_usuario', user_id=u.id) }}"
+                        onsubmit="return confirm('Excluir o usuário {{ u.username }}? Esta ação é permanente.');">
+                    <button class="btn-sm danger" type="submit">Excluir</button>
+                  </form>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </div>
+            </td>
           </tr>
         {% endfor %}
       </tbody>
