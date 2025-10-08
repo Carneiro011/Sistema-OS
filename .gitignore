@@ -1,0 +1,57 @@
+# ——— Python básico ———
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+.pytest_cache/
+.coverage
+htmlcov/
+.cache/
+
+# ——— Ambiente virtual ———
+venv/
+.venv/
+env/
+ENV/
+
+# ——— IDE / SO ———
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ——— Logs & temporários ———
+*.log
+*.tmp
+*.swp
+*.swo
+
+# ——— Variáveis de ambiente ———
+.env
+.env.*
+*.env
+
+# ——— Artefatos de build ———
+dist/
+build/
+
+
+
+# Caso use a pasta instance/ do Flask para configs/DB locais:
+instance/
+!instance/.gitkeep   # (opcional) mantenha o marcador se quiser versionar a pasta vazia
+
+# ——— Uploads / anexos locais ———
+uploads/
+media/
+
+# ——— Front-end opcional (se tiver) ———
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ——— Relatórios / exportações ———
+/export/

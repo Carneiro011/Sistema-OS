@@ -1,20 +1,26 @@
-<!-- templates/usuarios.html -->
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
   <title>Usuários</title>
   <style>
-    :root { --bg:#f4f6f9; --card:#fff; --title:#2d3e50; --muted:#6b7280; --border:#e5e7eb; --blue:#3498db; --blue-hover:#2980b9; --danger:#e74c3c; --danger-hover:#c0392b; }
+    :root{
+      --bg:#f4f6f9; --card:#fff; --title:#2d3e50; --muted:#6b7280; --border:#e5e7eb;
+      --blue:#3498db; --blue-hover:#2980b9; --danger:#e74c3c; --danger-hover:#c0392b; --ok:#10b981;
+    }
     *{box-sizing:border-box}
     body{font-family:Segoe UI,Tahoma,sans-serif;background:var(--bg);margin:0}
     header{background:#2d3e50;color:#fff;padding:22px}
-    header .bar{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+    header .bar{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
     a.btn-outline{border:1px solid #fff;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px}
     a.btn-outline:hover{background:rgba(255,255,255,.15)}
 
-    main{max-width:1000px;margin:24px auto;background:var(--card);padding:22px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    main{max-width:1100px;margin:24px auto;background:var(--card);padding:22px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    .flash{margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#f9fafb;color:#111827}
+    .flash.success{border-color:#bbf7d0;background:#ecfdf5;color:#065f46}
+    .flash.error{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
     a.btn{background:var(--blue);color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}
     a.btn:hover{background:var(--blue-hover)}
     .search{margin-left:auto}
@@ -25,15 +31,27 @@
     th{color:#374151}
     .muted{color:var(--muted);font-size:13px}
     .you{background:#ecfeff;border:1px solid #bae6fd;color:#0369a1;padding:2px 8px;border-radius:999px;font-size:12px;margin-left:6px}
-    .role{padding:2px 8px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:#fafafa}
+    .role{padding:2px 8px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:#fafafa;text-transform:capitalize}
     .empty{color:var(--muted);text-align:center;padding:18px}
 
-    /* Botões de ação na tabela */
+    .table-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .btn-sm{background:#111827;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer}
     .btn-sm:hover{opacity:.92}
     .danger{background:var(--danger)}
     .danger:hover{background:var(--danger-hover)}
-    .table-actions{display:flex;gap:8px;align-items:center}
+    .ok{background:var(--ok)}
+
+    .mini-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .mini-form input[type="password"], .mini-form select{
+      padding:8px 10px;border:1px solid var(--border);border-radius:8px
+    }
+
+    @media (max-width: 720px){
+      .actions{gap:8px}
+      .search{width:100%;margin-left:0}
+      .search input{width:100%}
+      th:nth-child(1), td:nth-child(1){display:none}
+    }
   </style>
 </head>
 <body>
@@ -45,9 +63,19 @@
 </header>
 
 <main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        {% set cls = 'error' if category in ['error','danger'] else (category if category in ['success'] else '') %}
+        <div class="flash {{ cls }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
   <div class="actions">
     <a class="btn" href="{{ url_for('home') }}">Home</a>
     <a class="btn" href="{{ url_for('dashboard') }}">Painel (Kanban)</a>
+    <!-- CORRIGIDO: endpoint certo para criar usuário -->
     <a class="btn" href="{{ url_for('admin_criar_usuario') }}">+ Novo usuário</a>
     <div class="search">
       <input type="text" id="q" placeholder="Pesquisar por nome/perfil..." oninput="filtrar()">
@@ -55,13 +83,13 @@
   </div>
 
   {% if usuarios and usuarios|length > 0 %}
-    <table id="tabela">
+    <table id="tabela" aria-label="Lista de usuários">
       <thead>
         <tr>
-          <th style="width:80px">ID</th>
+          <th style="width:70px">ID</th>
           <th>Usuário</th>
-          <th style="width:160px">Perfil</th>
-          <th style="width:180px">Ações</th>
+          <th style="width:220px">Perfil</th>
+          <th style="width:420px">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -71,18 +99,43 @@
             <td>
               {{ u.username }}
               {% if current_user.is_authenticated and current_user.id == u.id %}
-                <span class="you">você</span>
+                <span class="you" title="Esta é a sua conta">você</span>
               {% endif %}
             </td>
-            <td><span class="role">{{ u.perfil }}</span></td>
+
+            <td>
+              {% set is_self = current_user.is_authenticated and current_user.id == u.id %}
+              <form class="mini-form" method="post" action="{{ url_for('admin_usuarios_alterar_perfil', uid=u.id) }}">
+                <label class="muted" for="perfil-{{ u.id }}" style="display:none">Perfil</label>
+                <select id="perfil-{{ u.id }}" name="perfil" {{ 'disabled' if is_self else '' }}>
+                  <option value="admin" {{ 'selected' if u.perfil=='admin' else '' }}>admin</option>
+                  <option value="tecnico" {{ 'selected' if u.perfil=='tecnico' else '' }}>técnico</option>
+                  <option value="comunicacao" {{ 'selected' if u.perfil=='comunicacao' else '' }}>comunicação</option>
+                </select>
+                {% if not is_self %}
+                  <button class="btn-sm ok" type="submit" title="Salvar perfil">Salvar</button>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </form>
+              <div class="muted" style="margin-top:4px">
+                Atual: <span class="role">{{ u.perfil }}</span>
+              </div>
+            </td>
+
             <td>
               <div class="table-actions">
-                {# botão excluir: não mostrar para si mesmo #}
-                {% if not (current_user.is_authenticated and current_user.id == u.id) %}
+                <form class="mini-form" method="post" action="{{ url_for('admin_usuarios_reset_senha', uid=u.id) }}" onsubmit="return confirm('Resetar a senha do usuário {{ u.username }}?');">
+                  <label class="muted" for="nova-{{ u.id }}" style="display:none">Nova senha</label>
+                  <input id="nova-{{ u.id }}" type="password" name="nova_senha" placeholder="Nova senha" required minlength="4" autocomplete="new-password">
+                  <button class="btn-sm" type="submit" title="Resetar senha">Resetar senha</button>
+                </form>
+
+                {% if not is_self %}
                   <form method="post"
-                        action="{{ url_for('admin_deletar_usuario', user_id=u.id) }}"
+                        action="{{ url_for('admin_usuarios_excluir', uid=u.id) }}"
                         onsubmit="return confirm('Excluir o usuário {{ u.username }}? Esta ação é permanente.');">
-                    <button class="btn-sm danger" type="submit">Excluir</button>
+                    <button class="btn-sm danger" type="submit" title="Excluir usuário">Excluir</button>
                   </form>
                 {% else %}
                   <span class="muted">—</span>
@@ -101,8 +154,7 @@
 <script>
   function filtrar(){
     const q = document.getElementById('q').value.toLowerCase();
-    const rows = document.querySelectorAll('#tabela tbody tr');
-    rows.forEach(tr => {
+    document.querySelectorAll('#tabela tbody tr').forEach(tr => {
       const txt = tr.innerText.toLowerCase();
       tr.style.display = txt.includes(q) ? '' : 'none';
     });

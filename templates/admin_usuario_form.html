@@ -1,0 +1,70 @@
+<!-- templates/admin_usuario_form.html -->
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Novo usuário</title>
+  <style>
+    :root{
+      --bg:#f4f6f9; --card:#fff; --title:#2d3e50; --border:#e5e7eb;
+      --blue:#3498db; --blue-dark:#111827;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Segoe UI,Tahoma,sans-serif;background:var(--bg);margin:0}
+    header{background:var(--title);color:#fff;padding:22px}
+    header h1{margin:0 22px}
+    main{max-width:700px;margin:24px auto;background:var(--card);padding:22px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    label{display:block;margin-top:12px;font-weight:600}
+    input,select{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .actions{margin-top:16px;display:flex;gap:10px}
+    .btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+    .btn.secondary{background:var(--blue-dark)}
+    .flash{margin-bottom:10px;padding:10px;border-radius:8px;border:1px solid var(--border)}
+  </style>
+</head>
+<body>
+<header><h1>Novo usuário</h1></header>
+
+<main>
+  <!-- Flash messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for c, m in messages %}
+      <div class="flash {{ 'success' if c in ['success'] else 'error' }}">
+        {{ m }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+
+  <form method="post" autocomplete="off">
+    <label for="username">Usuário</label>
+    <input id="username" name="username" required value="{{ request.form.username or '' }}">
+
+    <div class="row">
+      <div>
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" name="senha" required minlength="4" autocomplete="new-password">
+      </div>
+      <div>
+        <label for="perfil">Perfil</label>
+        <!-- Perfis válidos: admin, tecnico, comunicacao -->
+        <select id="perfil" name="perfil" required>
+          {% set sel = (request.form.perfil or 'tecnico') %}
+          <option value="admin" {{ 'selected' if sel=='admin' else '' }}>Admin</option>
+          <option value="tecnico" {{ 'selected' if sel=='tecnico' else '' }}>Técnico</option>
+          <option value="comunicacao" {{ 'selected' if sel=='comunicacao' else '' }}>Comunicação</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="submit">Criar</button>
+      <a class="btn secondary" href="{{ url_for('listar_usuarios') }}">Voltar</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>
